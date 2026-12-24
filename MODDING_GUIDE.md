@@ -72,13 +72,15 @@ bun start
 8. Сборка `preload.ts` через `Bun.build` и встраивание в preload Яндекс Музыки.
 9. Встраивание `src/mod/main.js` в `index.js`.
 10. Инжект `renderer.js` и `renderer.css` (скомпилированный мод на react) в HTML (в `<head>`).
-11. `bun install` (для установки зависимостей мода) внутри модифицированной сборки и запуск `bunx electron-builder`.
+11. Отключение анимации «Моей волны» (`src/patcher/vibe.ts` → `src/patcher/vibe/disable-yandex-vibe-animation.mjs`): WebGL-визуализатор и видео-fallback заменяются статичным `div`. Патч fail-closed — при неподходящей версии Яндекс Музыки сборка прерывается до упаковки.
+12. `bun install` (для установки зависимостей мода) внутри модифицированной сборки и запуск `bunx electron-builder`.
 
 ---
 
 ## Структура проекта
 
 - `src/patcher/*` - логика патчера и сборки. Здесь скачивается и модифицируется оригинальное приложение.
+- `src/patcher/vibe/disable-yandex-vibe-animation.mjs` - патч отключения анимации «Моей волны» (WebGL module 45067 + fallback). Работает только на распакованной сборке, никогда не на установленном приложении. Проверка вручную: `node src/patcher/vibe/disable-yandex-vibe-animation.mjs --check|--apply <путь к распакованному app>`; тесты: `node --test src/patcher/vibe/disable-yandex-vibe-animation.test.mjs` (или `npm test`).
 - `src/mod/renderer.ts` - входная точка renderer-части мода (интерфейс).
 - `src/mod/preload.ts` - API-мост между renderer и main (`contextBridge`).
 - `src/mod/main.js` - main-process логика (IPC, файловая система, ffmpeg, системные операции).

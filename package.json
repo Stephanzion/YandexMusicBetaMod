@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "start": "bun ./src/patcher/index.ts",
+    "test": "node --test src/patcher/vibe/disable-yandex-vibe-animation.test.mjs",
     "ui:dev": "bun ./scripts/debug-copy-ui.js",
     "ui:build": "vite build",
     "prettier:dev": "bun ./scripts/debug-prettier.js"

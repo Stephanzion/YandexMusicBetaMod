@@ -7,6 +7,7 @@ const _7z = require("7zip-min");
 import { $ } from "bun";
 
 import { downloadBuild } from "./api";
+import { disableVibeAnimation } from "./vibe";
 import type { AppBuild } from "~/types/AppBuild";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -434,6 +435,18 @@ export async function processBuild(build: AppBuild) {
   fs.writeFileSync(staticFiles.preloadJs, preloadJsContents);
 
   logProgress(`✔️   Done`);
+
+  logProgress(`🛠️  Disable "My Wave" animation (WebGL visualizer + video fallback)`);
+
+  try {
+    const vibeResult = await disableVibeAnimation(buildModdedDir);
+    logProgress(
+      `✔️   Done — patched ${vibeResult.changedFiles.length} file(s): shader=${vibeResult.counts.shader}, fallback=${vibeResult.counts.fallback}`,
+    );
+  } catch (error) {
+    logProgress(`❌ Failed to disable "My Wave" animation: ${error}`);
+    return;
+  }
 
   logProgress(`🛠️  Prettify all files in ${buildModdedDir}`);
 
